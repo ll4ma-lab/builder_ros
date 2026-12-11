@@ -51,6 +51,13 @@ lab stack (system Humble, Python 3.10)          builder_ros                     
 
 ## Running
 
+**Mock runs: isolate DDS first.** The mock arm uses the real arm's topic names. If the robot PC is up on the lab's
+domain (14), a mock run on that domain would send commands to the real arm's controller. In both terminals:
+
+```bash
+export ROS_DOMAIN_ID=87 ROS_LOCALHOST_ONLY=1   # any domain the lab doesn't use
+```
+
 Terminal 1 (system ROS sourced, kuka_ws built):
 
 ```bash
@@ -88,6 +95,21 @@ Tare the fingertips, hand open and touching nothing: `ros2 service call /builder
   it to clear at startup.
 - **Only `builder_level0` may publish** to `forward_position_controller`. That's why `level0.launch.py` doesn't
   include `lbr_allegro.launch.py`, whose MoveIt Servo would be a second publisher.
+
+## Checked on mock hardware (2026-12-11)
+
+- **The RoboStack env (Python 3.12) runs builder.** MuJoCo 4.1.0, `rclpy` and `builder_msgs` load in one process,
+  and builder's fast suite passes there.
+- **The two Humbles talk over the default Fast DDS.**
+  - From the env, `/builder/level0_state` arrives at 200 Hz on mock hardware (arm 100 Hz, plus the mock hand's
+    100 Hz; the real driver gives about 333 Hz).
+  - The one-way hop is 0.3 ms median, 0.5 ms worst.
+  - A command shows up in the state's `command_seq` in 5 ms median, 10.7 ms worst. That's bounded by the state
+    rate, not by DDS.
+- **`run_level.sh 0` runs the Level 0 demo end to end**, with no faults and no late control periods.
+  - The arm really moves: A1 goes 0 to 0.1 rad, at most 0.75 mrad per sample. CommandGuard aborts at about 60 mrad.
+- **Killing the mock `ros2_control_node` latches `link_lost`** within the 200 ms mock timeout. `builder_level0`
+  stops sending, and `/builder/clear_faults` refuses while the arm is still gone.
 
 ## Tests without ROS
 
