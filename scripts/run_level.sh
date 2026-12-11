@@ -10,8 +10,8 @@ level=${1:?which level: 0}
 shift
 source "$here/scripts/clean_env.sh"
 eval "$(conda shell.bash hook)"
+set +u  # conda's and ROS's activation scripts read unset variables
 conda activate builder-ros
-set +u  # ROS setup scripts read unset variables
 source "$here/.conda/install/local_setup.bash"
 set -u
 exec "builder-level$level" "$@"
