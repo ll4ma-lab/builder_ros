@@ -1,0 +1,33 @@
+# builder_level0's view of the lab cell: the stack's topics, the streaming rate and step limits, the fault timeouts,
+# and the scene camera.
+
+topics:
+  joint_states: /lbr/joint_states           # the arm's broadcaster and the hand's node both publish here
+  fri_state: /lbr/state                     # hardware only: FRI's measured joints, torques and session
+  robot_description: /lbr/robot_description # the joint limits come from here, the URDF the stack runs on
+  arm_command: /lbr/forward_position_controller/commands
+  hand_command: /allegroHand/joint_cmd      # all 16 positions, read positionally by the driver
+  tactile: /allegroHand/tactile_sensors
+  state: /builder/level0_state
+  command: /builder/level0_command
+
+stream:
+  period: 0.01               # s: the arm controller's and the hand driver's 100 Hz
+  arm_speed_fraction: 0.5    # of each joint's URDF velocity limit, per tick. CommandGuard aborts at 1.0
+  hand_speed_fraction: 0.5
+  arm_margin: 0.035          # rad (2 degrees) inside the URDF limits. CommandGuard keeps v_max * 10 ms (< 0.03 rad)
+  hand_margin: 0.02          # rad
+
+faults:
+  arm_timeout: 0.05          # s without FRI's clock moving (hardware)
+  mock_arm_timeout: 0.2      # s without arm joint_states (mock hardware, which jitters more)
+  hand_timeout: 0.05         # s without hand joint_states or tactile (the driver runs at about 333 Hz)
+  builder_timeout: 0.5       # s without a command while streaming: logged, and the node holds the last target
+
+camera:
+  name: env_cam
+  color: /env_cam/camera/color/image_raw
+  depth: /env_cam/camera/aligned_depth_to_color/image_raw
+  color_info: /env_cam/camera/color/camera_info
+  depth_scale: 0.001         # m per count of a 16UC1 depth image
+  calibration: camera_calibration.yaml   # next to this file; see builder_level0/cameras.py. None yet for this cell

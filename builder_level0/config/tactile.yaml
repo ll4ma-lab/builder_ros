@@ -1,0 +1,12 @@
+# The V5 fingertip sensors: newtons = gain * (counts - tare) per finger (index, middle, ring, thumb).
+#
+# A rough calibration from the sensor's sheet, to be checked with a known weight (tactile_check):
+# - each fingertip is an air dome read by a pressure sensor, 0 to 24,000 Pa;
+# - force is about pressure times the dome's area: tip radius 14 mm, so 6.2e-4 m^2, and 15 N at full scale;
+# - assuming the driver's 0 to 5000 counts span that range, 4.8 Pa per count, so about 0.003 N per count.
+# If the check reads about 5x low, counts are pascals instead (1 Pa per count) and the gain is about 0.0006.
+
+gain: [0.003, 0.003, 0.003, 0.003]   # N per count
+tare: [0, 0, 0, 0]                   # counts; /builder/tare_tactile sets it until the node restarts
+full_scale: 5000                     # counts: the driver's range; past it the driver sends 0
+drop_from: 4000                      # a drop to 0 from above this in one sample reads as saturated

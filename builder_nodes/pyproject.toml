@@ -1,0 +1,22 @@
+[project]
+name = "builder-nodes"
+version = "0.1.0"
+description = "builder's level nodes for the real robot, and the ros platform that reaches builder_level0 over ROS 2"
+requires-python = ">=3.12"
+dependencies = ["builder"]  # installed from ../builder by scripts/setup_env.sh; rclpy and builder_msgs come from the env
+
+[project.entry-points."builder.platforms"]
+ros = "builder_nodes.platform:PLATFORM"
+
+[project.scripts]
+builder-level0 = "builder_nodes.level0_demo:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["builder_nodes*"]
+
+[tool.setuptools.package-data]
+builder_nodes = ["*.yaml"]

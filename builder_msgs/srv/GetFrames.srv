@@ -1,0 +1,6 @@
+# The latest frame of each camera named (all of them if none are named).
+string[] names
+---
+bool success
+string message                  # why not, when success is false
+builder_msgs/CameraFrame[] frames

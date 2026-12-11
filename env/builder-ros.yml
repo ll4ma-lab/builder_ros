@@ -1,0 +1,27 @@
+# The level nodes' environment: ROS 2 Humble from RoboStack on Python 3.12, so builder (MuJoCo 4, Python >= 3.12)
+# and rclpy share one process. The lab stack and builder_level0 stay on the system's Humble (Python 3.10); both
+# Humbles talk over DDS. Create it with scripts/setup_env.sh, in a shell without /opt/ros sourced.
+name: builder-ros
+channels:
+  - robostack-humble
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy>=2
+  - pip
+  - ros-humble-rclpy
+  - ros-humble-std-msgs
+  - ros-humble-std-srvs
+  - ros-humble-sensor-msgs
+  - ros-humble-builtin-interfaces
+  - ros-humble-ros2topic            # ros2 topic echo / hz from inside the env, for checking the link
+  - ros-humble-ros2service
+  - ros-humble-rmw-fastrtps-cpp     # the system Humble's default RMW
+  - ros-humble-ament-cmake          # building builder_msgs for this env
+  - ros-humble-rosidl-default-generators
+  - ros-humble-rosidl-default-runtime
+  - colcon-common-extensions
+  - compilers
+  - cmake
+  - make
+  - pkg-config

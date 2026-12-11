@@ -1,0 +1,14 @@
+# The ros platform base: builder on the real Med 14 and Allegro hand, through builder_level0.
+# No simulator truth, so Level 1 runs the real perception models.
+description: The real robot through ROS 2 (builder_level0); real perception, mink, box-face pinches
+
+level0:
+  platform:        {impl: ros}
+
+level1:
+  segmenter:       {impl: ll4ma_perception}
+  pose_estimator:  {impl: ll4ma_pose_estimation}
+  motion_planner:  {impl: mink}
+  grasp_planner:   {impl: box_faces}
+  in_hand_planner: {impl: in_hand_manipulation}
+  push_controller: {impl: mppi}
